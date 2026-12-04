@@ -607,6 +607,18 @@ document.getElementById("create-backup").addEventListener("click", () => {
 	};
 });
 
+function isValidBackupRecord(r) {
+	return (
+		r !== null &&
+		typeof r === "object" &&
+		typeof r.n === "string" &&
+		r.n.trim() !== "" &&
+		r.n.length <= document.getElementById("new-task-name").maxLength &&
+		Number.isFinite(r.t) &&
+		Number.isFinite(r.d)
+	);
+}
+
 document.getElementById("backup-restore").addEventListener("change", function () {
 	let files = this.files;
 	if (files.length !== 0) {
@@ -614,7 +626,8 @@ document.getElementById("backup-restore").addEventListener("change", function ()
 		file.text().then((res) => {
 			try {
 				let dbBackup = JSON.parse(res);
-				let rec = dbBackup.map((r) => {
+				if (!Array.isArray(dbBackup)) throw new TypeError("Backup is not an array");
+				let rec = dbBackup.filter(isValidBackupRecord).map((r) => {
 					if (!tasks.includes(r.n)) {
 						tasks.push(r.n);
 						createTaskEl(r.n);
@@ -1061,7 +1074,7 @@ async function loadStatistics(updateEntryCards = true) {
 				);
 			}
 			let title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-			title.innerHTML = `${chart.task} ${((chart.t / (totalValue === 0 ? 1 : totalValue)) * 100).toFixed(2)}%`;
+			title.textContent = `${chart.task} ${((chart.t / (totalValue === 0 ? 1 : totalValue)) * 100).toFixed(2)}%`;
 			pie.appendChild(title);
 			pie.dataset.normal = normal;
 			pie.dataset.task = chart.task;
